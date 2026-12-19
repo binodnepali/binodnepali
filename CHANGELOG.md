@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.7.0](https://github-personal/binodnepali/binodnepali/compare/v2.6.1...v2.7.0) (2026-12-19)
+
+### Features
+
+* add picker month grid API for react-nepali-datetime-picker ([3940624](https://github-personal/binodnepali/binodnepali/commit/394062413e9ff33d0b509c2c6a134fb0a6c98243))
+
 ## [2.6.1](https://github-personal/binodnepali/binodnepali/compare/v2.6.0...v2.6.1) (2026-10-16)
 
 ### Bug Fixes
