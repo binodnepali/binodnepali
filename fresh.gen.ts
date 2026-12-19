@@ -12,6 +12,7 @@ import * as $api_cv_export from "./routes/api/cv/export.ts";
 import * as $api_cv_export_slug_ from "./routes/api/cv/export/[slug].ts";
 import * as $api_cv_export_cover_letter_slug_ from "./routes/api/cv/export/cover-letter/[slug].ts";
 import * as $api_cv_tailor from "./routes/api/cv/tailor.ts";
+import * as $api_calendar_year_month_ from "./routes/api/calendar/[year]/[month].ts";
 import * as $api_ical_year_ from "./routes/api/ical/[year].ts";
 import * as $api_ical_index from "./routes/api/ical/index.ts";
 import * as $api_profile from "./routes/api/profile.ts";
@@ -41,6 +42,7 @@ const manifest = {
     "./routes/api/cv/export/cover-letter/[slug].ts":
       $api_cv_export_cover_letter_slug_,
     "./routes/api/cv/tailor.ts": $api_cv_tailor,
+    "./routes/api/calendar/[year]/[month].ts": $api_calendar_year_month_,
     "./routes/api/ical/[year].ts": $api_ical_year_,
     "./routes/api/ical/index.ts": $api_ical_index,
     "./routes/api/profile.ts": $api_profile,

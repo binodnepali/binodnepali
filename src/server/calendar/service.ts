@@ -4,7 +4,8 @@
 // fallback for runtimes where the (unstable) KV API is unavailable.
 
 import { CalendarDay } from "../../types/CalendarDay.ts";
-import { getCurrentBsYear, scrapeMonth } from "./scrape.ts";
+import type { PickerMonthGrid } from "./hamropatroBootstrap.ts";
+import { getCurrentBsYear, scrapeMonth, scrapePickerMonthGrid } from "./scrape.ts";
 import { buildCalendar } from "./buildIcs.ts";
 
 const MONTHS_PER_YEAR = 12;
@@ -181,6 +182,31 @@ async function mapPool<T, R>(
   const workerCount = Math.min(concurrency, items.length);
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
   return results;
+}
+
+export async function getPickerMonthGrid(
+  year: number,
+  month: number,
+): Promise<PickerMonthGrid> {
+  const key = ["calendar", "pickerGrid", year, month];
+  const label = `${year}/${month}`;
+
+  const cached = await cacheGet<PickerMonthGrid>(key);
+  if (cached.hit && cached.value?.days?.length) {
+    log(
+      `pickerGrid ${label}: HIT (${cacheBackend}, ${cached.value.days.length} days)`,
+    );
+    return cached.value;
+  }
+  log(`pickerGrid ${label}: MISS -> scraping`);
+
+  const grid = await scrapePickerMonthGrid(year, month);
+  if (!grid || grid.days.length === 0) {
+    throw new Error(`No picker grid found for ${label}`);
+  }
+
+  await cacheSet(key, grid, DAYS_TTL_MS);
+  return grid;
 }
 
 export async function getDaysForYear(year: number): Promise<CalendarDay[]> {

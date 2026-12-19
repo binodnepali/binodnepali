@@ -54,14 +54,14 @@ When verifying your own edits, prefer scoping `deno fmt` / `deno lint` /
   - `routes/admin/tailor.tsx` — private upload UI (noindex; `X-API-Key` on GET).
   - `routes/calendar.tsx` — human-facing calendar page.
   - `routes/api/**` — API handlers exporting `handler` (e.g. `profile.ts`,
-    `cv/tailor.ts`, `ical/index.ts`, `ical/[year].ts`).
+    `cv/tailor.ts`, `ical/index.ts`, `ical/[year].ts`, `calendar/[year]/[month].ts`).
 - `islands/` — interactive client components (hydrated; only place
   `useState`/event handlers belong), e.g. `DownloadCv.tsx`, `TailorCvForm.tsx`.
 - `components/` — server-rendered presentational components; shared primitives
   in `components/ui/`, CV layout in `components/CvPage.tsx`, section helper in
   `components/cv/Section.tsx`, `TailorUnauthorized.tsx` for gated admin pages.
 - `scripts/` — CLI entrypoints (e.g. `scripts/tailor-cv.ts`).
-- `src/server/` — server-only logic (no JSX), e.g. `src/server/calendar/`
+- `src/server/` — server-only logic (no JSX), e.g. `src/server/calendar/` — **only** place that scrapes Hamro Patro (`hamropatroBootstrap.ts`; consumed by `/api/ical` and `/api/calendar/{year}/{month}` for `react-nepali-datetime-picker`).
   (scraping, ICS building, caching) and `src/server/profile/` (profile loading,
   variant merge, Gemini generation, KV store, API-key auth).
 - `src/types/` — shared TypeScript types/interfaces.
@@ -198,7 +198,8 @@ create commits when explicitly asked.
   `components/`, or `islands/` imported by the server may require a manual
   restart.
 - First request to a calendar year is slow (scrapes 12 month pages); subsequent
-  requests hit the KV/in-memory cache.
+  requests hit the KV/in-memory cache. After deploy or parser changes, run
+  `deno task warm-picker-grid -- --years 2080-2089` — see `docs/calendar-api.md`.
 - After adding routes (e.g. `routes/cv/[slug].tsx`), run `deno task manifest`.
 - Tailored variants generated on Deploy persist in **Deno KV**, not the repo
   filesystem. Committed files in `data/variants/` remain a fallback for static

@@ -125,6 +125,7 @@ export default function CalendarFeed(
         <Link href={`${links.subscribeUrl}?format=json`} class="underline">
           JSON
         </Link>{" "}
+        · month grid <code class="text-xs">/api/calendar/&#123;year&#125;/&#123;month&#125;</code>{" "}
         · feed URL <code class="text-xs">{ICAL_FEED_PATH}</code>
       </p>
     </div>
