@@ -3,6 +3,14 @@
 // parse that payload with no JS execution — suitable for Deno Deploy.
 
 import { CalendarDay } from "../../types/CalendarDay.ts";
+import {
+  BootstrapDay,
+  BootstrapMonth,
+  extractBootstrap,
+  findBootstrapMonth,
+  parsePickerMonthGrid,
+  type PickerMonthGrid,
+} from "./hamropatroBootstrap.ts";
 
 const MONTHS_PER_YEAR = 12;
 const BASE_URL = "https://www.hamropatro.com/calendar";
@@ -26,41 +34,6 @@ const AD_MONTH_NAMES = [
   "December",
 ] as const;
 
-interface BootstrapDay {
-  year_ad: number;
-  month_ad: number;
-  day_ad: number;
-  year_bs: number;
-  month_bs: number;
-  day_bs: number;
-  dayOfWeek: number;
-  inMonth: boolean;
-  dayBsNp: string;
-  tithiShort?: string;
-  patroEvent?: { titleNp?: string; titleEn?: string } | null;
-}
-
-interface BootstrapMonth {
-  yearBs: number;
-  monthBs: number;
-  monthNameNp: string;
-  monthNameEn: string;
-  yearBsNp: string;
-  daysInMonth: number;
-  weekdayHeaders: { np: string; en: string }[];
-  days: BootstrapDay[];
-}
-
-interface BootstrapPayload {
-  page?: string;
-  today?: { year_bs?: number };
-  data?: {
-    calendar?: {
-      initialMonths?: BootstrapMonth[];
-    };
-  };
-}
-
 async function fetchHtml(url: string): Promise<string> {
   const res = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
@@ -69,21 +42,6 @@ async function fetchHtml(url: string): Promise<string> {
     throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
   }
   return await res.text();
-}
-
-// Extract the bootstrap JSON without parsing the full ~1.5MB document tree.
-const BOOTSTRAP_RE = /<script id="hp-bootstrap"[^>]*>([\s\S]*?)<\/script>/;
-
-function extractBootstrap(html: string): BootstrapPayload | null {
-  const match = html.match(BOOTSTRAP_RE);
-  const raw = match?.[1]?.trim();
-  if (!raw) return null;
-
-  try {
-    return JSON.parse(raw) as BootstrapPayload;
-  } catch {
-    return null;
-  }
 }
 
 function formatAdFullDate(
@@ -127,8 +85,7 @@ function parseMonthDays(
   month: number,
 ): CalendarDay[] {
   const payload = extractBootstrap(html);
-  const months = payload?.data?.calendar?.initialMonths ?? [];
-  const target = months.find((m) => m.yearBs === year && m.monthBs === month);
+  const target = findBootstrapMonth(payload, year, month);
   if (!target) return [];
 
   const days: CalendarDay[] = [];
@@ -145,6 +102,14 @@ export async function scrapeMonth(
 ): Promise<CalendarDay[]> {
   const html = await fetchHtml(`${BASE_URL}/${year}/${month}`);
   return parseMonthDays(html, year, month);
+}
+
+export async function scrapePickerMonthGrid(
+  year: number,
+  month: number,
+): Promise<PickerMonthGrid | null> {
+  const html = await fetchHtml(`${BASE_URL}/${year}/${month}`);
+  return parsePickerMonthGrid(html, year, month);
 }
 
 export async function scrapeYear(year: number): Promise<CalendarDay[]> {
